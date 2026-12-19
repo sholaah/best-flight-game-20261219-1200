@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulau Landas — the runway follows you</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #0a0f26; overflow: hidden;
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(120% 120% at 70% 60%, #3a2450 0%, #141033 55%, #070b1e 100%);
+  }
+  canvas#sky {
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    display: block;
+    box-shadow: 0 24px 90px rgba(0, 0, 0, 0.65);
+    cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="sky" width="1280" height="720"
+    aria-label="Pulau Landas: you fly the plane, the runway follows you, and other planes land on the island you tow"></canvas>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
