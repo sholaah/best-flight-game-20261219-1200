@@ -16,6 +16,7 @@ export function drawAirliner(ctx, opts) {
   ctx.scale((flip ? -1 : 1) * scale, scale);
 
   drawContrail(ctx, time);
+  drawDropShadow(ctx);
   drawFarWing(ctx, belly);
   drawTailFin(ctx, tail, accent);
   drawFuselage(ctx, body, belly, accent);
@@ -41,11 +42,29 @@ function drawContrail(ctx, time) {
   }
 }
 
+function drawDropShadow(ctx) {
+  // Soft painterly shadow cast down-sun, so the airframe lifts off the sky
+  // and still reads as one big sprite at thumbnail size.
+  const g = ctx.createRadialGradient(6, 74, 10, 6, 74, 290);
+  g.addColorStop(0, 'rgba(24,16,52,0.42)');
+  g.addColorStop(0.62, 'rgba(24,16,52,0.20)');
+  g.addColorStop(1, 'rgba(24,16,52,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(6, 74, 292, 58, -0.04, 0, Math.PI * 2); ctx.fill();
+}
+
 function drawFarWing(ctx, belly) {
-  ctx.fillStyle = shade(belly, -28);
+  const g = ctx.createLinearGradient(-90, -88, 40, -14);
+  g.addColorStop(0, shade(belly, -6));
+  g.addColorStop(1, shade(belly, -46));
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(-6, -16); ctx.lineTo(-96, -86); ctx.lineTo(-72, -88); ctx.lineTo(38, -22);
+  ctx.moveTo(-6, -16); ctx.lineTo(-104, -96); ctx.lineTo(-76, -99); ctx.lineTo(42, -22);
   ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,196,132,0.8)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(-6, -16); ctx.lineTo(-104, -96); ctx.stroke();
+  ctx.strokeStyle = 'rgba(18,28,56,0.5)'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(-104, -96); ctx.lineTo(-76, -99); ctx.lineTo(42, -22); ctx.stroke();
 }
 
 function drawTailFin(ctx, tail, accent) {
@@ -58,6 +77,19 @@ function drawTailFin(ctx, tail, accent) {
   ctx.lineTo(-196, -116);
   ctx.quadraticCurveTo(-188, -62, -168, -16);
   ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(30,16,44,0.6)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-262, -14);
+  ctx.quadraticCurveTo(-258, -84, -228, -116);
+  ctx.lineTo(-196, -116);
+  ctx.quadraticCurveTo(-188, -62, -168, -16);
+  ctx.stroke();
+  // Sunset rim down the fin's leading edge.
+  ctx.strokeStyle = 'rgba(255,205,140,0.95)'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-196, -114);
+  ctx.quadraticCurveTo(-188, -62, -170, -18);
+  ctx.stroke();
   // Sun-disc emblem of the archipelago on the fin.
   ctx.fillStyle = '#ffd98a';
   ctx.beginPath(); ctx.arc(-222, -82, 15, 0, Math.PI * 2); ctx.fill();
@@ -67,9 +99,15 @@ function drawTailFin(ctx, tail, accent) {
 }
 
 function drawFuselage(ctx, body, belly, accent) {
-  const g = ctx.createLinearGradient(0, -46, 0, 44);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.38, body);
-  g.addColorStop(0.78, belly); g.addColorStop(1, shade(belly, -36));
+  // Cylindrical shading: hot crown, lit flank, cool shadowed belly with a
+  // warm bounce from the sunset sea below — volume, not a flat capsule.
+  const g = ctx.createLinearGradient(0, -48, 0, 46);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.22, '#fff4e2');
+  g.addColorStop(0.42, body);
+  g.addColorStop(0.72, belly);
+  g.addColorStop(0.92, shade(belly, -34));
+  g.addColorStop(1, 'rgba(255,150,90,0.85)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(-272, -6);
@@ -81,19 +119,48 @@ function drawFuselage(ctx, body, belly, accent) {
   ctx.lineTo(-196, 34);
   ctx.quadraticCurveTo(-258, 26, -272, -6);
   ctx.closePath(); ctx.fill();
-  // Sunset rim light along the crown.
-  ctx.strokeStyle = 'rgba(255,190,120,0.9)'; ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(-238, -34); ctx.lineTo(150, -40);
-  ctx.quadraticCurveTo(244, -38, 272, -8);
+  // Bold silhouette outline so the airframe survives thumbnail downscaling.
+  ctx.strokeStyle = 'rgba(22,26,58,0.62)'; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
   ctx.stroke();
-  // Cheatline stripe sweeping up to the tail.
-  ctx.fillStyle = accent;
+  // Specular sheen band along the upper flank.
+  ctx.save();
+  ctx.clip();
+  const sheen = ctx.createLinearGradient(0, -44, 0, -6);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.95)');
+  sheen.addColorStop(0.55, 'rgba(255,226,188,0.38)');
+  sheen.addColorStop(1, 'rgba(255,226,188,0)');
+  ctx.fillStyle = sheen;
+  ctx.beginPath(); ctx.ellipse(-10, -34, 252, 17, -0.015, 0, Math.PI * 2); ctx.fill();
+  // Cool reflected fill low on the belly.
+  const bounce = ctx.createLinearGradient(0, 18, 0, 44);
+  bounce.addColorStop(0, 'rgba(120,150,210,0)');
+  bounce.addColorStop(1, 'rgba(255,140,80,0.34)');
+  ctx.fillStyle = bounce;
+  ctx.fillRect(-280, 16, 570, 30);
+  ctx.restore();
+  // Sunset rim light along the crown, thick enough to glow at small size.
+  ctx.strokeStyle = 'rgba(255,196,120,0.95)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-266, 12); ctx.lineTo(196, 14);
-  ctx.quadraticCurveTo(248, 14, 262, 2);
-  ctx.lineTo(258, 20); ctx.quadraticCurveTo(210, 34, 150, 34);
-  ctx.lineTo(-250, 26); ctx.closePath(); ctx.fill();
+  ctx.moveTo(-238, -33); ctx.lineTo(150, -39);
+  ctx.quadraticCurveTo(244, -37, 270, -9);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,214,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-210, -35); ctx.lineTo(150, -40);
+  ctx.quadraticCurveTo(238, -38, 264, -13);
+  ctx.stroke();
+  // Cheatline stripe sweeping up to the tail, gradient-shaded.
+  const stripe = ctx.createLinearGradient(0, 2, 0, 34);
+  stripe.addColorStop(0, shade(accent, 34));
+  stripe.addColorStop(0.55, accent);
+  stripe.addColorStop(1, shade(accent, -42));
+  ctx.fillStyle = stripe;
+  ctx.beginPath();
+  ctx.moveTo(-266, 10); ctx.lineTo(196, 12);
+  ctx.quadraticCurveTo(248, 12, 262, 0);
+  ctx.lineTo(258, 20); ctx.quadraticCurveTo(210, 35, 150, 35);
+  ctx.lineTo(-250, 27); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,26,10,0.45)'; ctx.lineWidth = 1.8; ctx.stroke();
   // Cargo door and panel seams.
   ctx.strokeStyle = 'rgba(70,90,130,0.35)'; ctx.lineWidth = 1.6;
   [-150, -60, 60, 150].forEach((px) => {
@@ -106,12 +173,17 @@ function drawWindows(ctx, lit) {
   for (let i = 0; i < 26; i++) {
     const x = -196 + i * 15.5;
     if (x > 96 && x < 146) continue;               // wing root gap
-    ctx.fillStyle = lit ? '#ffe9a8' : '#33507c';
-    roundRect(ctx, x, -24, 8.5, 10, 3.5); ctx.fill();
     if (lit) {
-      ctx.fillStyle = 'rgba(255,220,150,0.28)';
-      ctx.beginPath(); ctx.arc(x + 4, -19, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,214,140,0.34)';
+      ctx.beginPath(); ctx.arc(x + 5, -18, 11.5, 0, Math.PI * 2); ctx.fill();
     }
+    const wg = ctx.createLinearGradient(x, -25, x, -11);
+    if (lit) { wg.addColorStop(0, '#fff6d8'); wg.addColorStop(1, '#ffb45e'); }
+    else { wg.addColorStop(0, '#7fb2e8'); wg.addColorStop(1, '#22406e'); }
+    ctx.fillStyle = wg;
+    roundRect(ctx, x, -25, 10, 13, 4.5); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,44,80,0.65)'; ctx.lineWidth = 1.5;
+    roundRect(ctx, x, -25, 10, 13, 4.5); ctx.stroke();
   }
   // Doors.
   ctx.strokeStyle = 'rgba(70,90,130,0.55)'; ctx.lineWidth = 1.8;
@@ -126,8 +198,10 @@ function drawCockpit(ctx) {
   ctx.moveTo(214, -34); ctx.quadraticCurveTo(248, -32, 264, -12);
   ctx.lineTo(232, -10); ctx.quadraticCurveTo(220, -20, 214, -34);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(16,30,60,0.7)'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.moveTo(236, -32); ctx.lineTo(242, -11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(222, -31); ctx.quadraticCurveTo(244, -28, 258, -14); ctx.stroke();
 }
 
 function drawNearWing(ctx, body, belly, accent, time) {
@@ -141,7 +215,15 @@ function drawNearWing(ctx, body, belly, accent, time) {
   ctx.lineTo(-206, 104);
   ctx.quadraticCurveTo(-110, 44, -58, 26);           // trailing edge
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,190,120,0.85)'; ctx.lineWidth = 2.6;
+  ctx.strokeStyle = 'rgba(20,28,58,0.6)'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  ctx.stroke();
+  // Flap / spoiler panel lines across the wing surface.
+  ctx.strokeStyle = 'rgba(52,72,116,0.5)'; ctx.lineWidth = 2;
+  [[30, 34, -120, 96], [2, 26, -152, 104], [-34, 30, -178, 110]].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 8, x2, y2); ctx.stroke();
+  });
+  ctx.strokeStyle = 'rgba(255,198,128,0.95)'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(66, 16); ctx.quadraticCurveTo(-30, 62, -176, 118);
   ctx.stroke();
@@ -161,7 +243,11 @@ function drawEngine(ctx, x, y, belly, time) {
   const g = ctx.createLinearGradient(x, y - 20, x, y + 22);
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#c9d6ee'); g.addColorStop(1, shade(belly, -30));
   ctx.fillStyle = g;
-  roundRect(ctx, x - 34, y - 20, 72, 42, 19); ctx.fill();
+  roundRect(ctx, x - 38, y - 23, 80, 47, 21); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,30,60,0.6)'; ctx.lineWidth = 2.8;
+  roundRect(ctx, x - 38, y - 23, 80, 47, 21); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,205,150,0.9)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 30, y - 20); ctx.quadraticCurveTo(x + 4, y - 26, x + 34, y - 16); ctx.stroke();
   const intake = ctx.createRadialGradient(x + 30, y + 1, 2, x + 30, y + 1, 17);
   intake.addColorStop(0, '#0a1428'); intake.addColorStop(0.75, '#1d3358'); intake.addColorStop(1, '#5a7cab');
   ctx.fillStyle = intake;
@@ -220,10 +306,12 @@ function glowDot(ctx, x, y, color, r) {
 }
 
 function drawLiveryLabel(ctx, label, color) {
-  ctx.fillStyle = color;
-  ctx.font = '800 25px "Avenir Next", "Segoe UI", sans-serif';
+  ctx.font = '900 29px "Avenir Next", "Segoe UI", sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(label.toUpperCase(), -196, -6);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.fillText(label.toUpperCase(), -196, -4.5);
+  ctx.fillStyle = color;
+  ctx.fillText(label.toUpperCase(), -196, -7);
 }
 
 export function roundRect(ctx, x, y, w, h, r) {

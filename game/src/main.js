@@ -11,7 +11,7 @@ import { FeatBook } from './feats.js';
 import { SkyAudio } from './audio.js';
 import { PilotInput } from './input.js';
 import { UPGRADES, HOTBAR, bonusFor } from './data-upgrades.js';
-import { drawSky, drawSeaAndIslands, drawRain, skyMode, seeded } from './render-sky.js';
+import { drawSky, drawSeaAndIslands, drawRain, drawVignette, skyMode, seeded } from './render-sky.js';
 import { drawAirliner, roundRect } from './render-plane.js';
 import { drawCables, drawIsland, drawTouchdownSmoke, deckPoint } from './render-island.js';
 import { drawHud, drawMenu, drawGameOver } from './hud.js';
@@ -161,7 +161,7 @@ export class PulauLandas {
     drawSky(ctx, W, H, mode, this.time);
     drawSeaAndIslands(ctx, W, H, mode, this.time, this.flight.heading);
     this.drawTrafficPlanes(ctx);
-    drawCables(ctx, 470, 262, this.island, this.time);
+    drawCables(ctx, 494, 258, this.island, this.time);
     drawIsland(ctx, this.island, this.time, mode);
     this.drawLandedPlane(ctx);
     this.drawPlayerPlane(ctx);
@@ -170,6 +170,7 @@ export class PulauLandas {
       ctx.fillStyle = `rgba(220,232,255,${this.weather.lightning * 0.4})`;
       ctx.fillRect(0, 0, W, H);
     }
+    drawVignette(ctx, W, H);
     drawHud(ctx, W, H, this);
     if (this.state === 'menu') drawMenu(ctx, W, H, this);
     if (this.state === 'over') drawGameOver(ctx, W, H, this);
@@ -177,7 +178,7 @@ export class PulauLandas {
   drawPlayerPlane(ctx) {
     const bob = Math.sin(this.time * 1.7) * 5;
     drawAirliner(ctx, {
-      x: 470, y: 262 + bob, scale: 0.94,
+      x: 494, y: 258 + bob, scale: 1.03,
       tilt: this.flight.roll * 7 - this.flight.pitch * 4,
       body: '#f7f9ff', belly: '#93a8cc', accent: '#ff7847', tail: '#c73e1d',
       label: 'Pulau Landas', time: this.time,
@@ -191,7 +192,7 @@ export class PulauLandas {
     const p = deckPoint(t, this.island);
     drawTouchdownSmoke(ctx, p.x - 60, p.y - 14, 1 - roll * 0.6, this.time);
     drawAirliner(ctx, {
-      x: p.x, y: p.y - 58, scale: 0.5, tilt: this.island.tilt * 0.85, gear: true,
+      x: p.x, y: p.y - 68, scale: 0.57, tilt: this.island.tilt * 0.85, gear: true,
       body: '#fdfdff', belly: '#a8badd',
       accent: plane.route.airline.color, tail: plane.route.airline.tail,
       label: plane.route.airline.name, time: this.time,
@@ -202,7 +203,7 @@ export class PulauLandas {
     const next = this.traffic.next, then = this.traffic.then;
     // THEN: a distant speck holding behind the queue.
     drawAirliner(ctx, {
-      x: 958, y: 156 + Math.sin(this.time * 1.3) * 6, scale: 0.22, tilt: -3,
+      x: 952, y: 152 + Math.sin(this.time * 1.3) * 6, scale: 0.28, tilt: -3,
       accent: then.route.airline.color, tail: then.route.airline.tail,
       label: '', time: this.time, alpha: 0.92,
     });
@@ -218,7 +219,7 @@ export class PulauLandas {
     ctx.quadraticCurveTo((x + target.x) / 2, y + 90, target.x, target.y - 16);
     ctx.stroke(); ctx.setLineDash([]);
     drawAirliner(ctx, {
-      x, y, scale: 0.34 + p * 0.16, tilt: -5 + this.island.tilt * 0.3, gear: true,
+      x, y, scale: 0.41 + p * 0.18, tilt: -5 + this.island.tilt * 0.3, gear: true,
       accent: next.route.airline.color, tail: next.route.airline.tail,
       label: next.route.airline.name, time: this.time,
     });
