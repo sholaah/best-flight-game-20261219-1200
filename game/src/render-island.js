@@ -7,7 +7,9 @@ import { roundRect, shade } from './render-plane.js';
 import { seeded } from './render-sky.js';
 
 // Deck geometry shared with the game logic: centre, half-width, surface Y.
-export const DECK = { cx: 716, cy: 514, half: 292, depth: 46 };
+// v3: the deck is the largest element on the cover — widened and raised so
+// island + landing plane + cables read in one second at thumbnail size.
+export const DECK = { cx: 684, cy: 508, half: 318, depth: 46 };
 
 export function deckPoint(t, island) {
   // t: -1 left threshold .. 1 right threshold, on the tilted deck surface.
@@ -38,25 +40,25 @@ export function drawCables(ctx, planeX, planeY, island, time) {
     ctx.lineCap = 'round';
     // Amber halo first: the tow link must read in one second at thumbnail
     // size, so the cables glow against the sunset instead of vanishing.
-    ctx.strokeStyle = 'rgba(255,170,80,0.40)'; ctx.lineWidth = 17;
+    ctx.strokeStyle = 'rgba(255,170,80,0.42)'; ctx.lineWidth = 26;
     cablePath(0); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,190,110,0.42)'; ctx.lineWidth = 11.5;
+    ctx.strokeStyle = 'rgba(255,190,110,0.45)'; ctx.lineWidth = 17;
     cablePath(0); ctx.stroke();
     // Steel core, near-black with a hot sunlit top edge.
-    ctx.strokeStyle = 'rgba(12,16,34,0.96)'; ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(12,16,34,0.96)'; ctx.lineWidth = 11;
     cablePath(0); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,214,150,0.95)'; ctx.lineWidth = 2.8;
-    cablePath(-2.6); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,150,0.95)'; ctx.lineWidth = 3.8;
+    cablePath(-3.4); ctx.stroke();
     // Turnbuckle beads strung along each cable — engineered, load-bearing.
     [0.22, 0.5, 0.78].forEach((u) => {
       const px = (1 - u) * (1 - u) * from[0] + 2 * (1 - u) * u * cxp + u * u * to.x;
       const py = (1 - u) * (1 - u) * from[1] + 2 * (1 - u) * u * cyp + u * u * (to.y - 6);
       ctx.fillStyle = '#2c3a5e';
-      ctx.beginPath(); ctx.arc(px, py, 6.4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 6.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 8.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(px, py, 8.2, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#ffe9a8';
-      ctx.beginPath(); ctx.arc(px - 1.6, py - 1.8, 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px - 2, py - 2.2, 2.6, 0, Math.PI * 2); ctx.fill();
     });
     // Anchor plate on the aircraft end.
     ctx.fillStyle = '#22314f';
@@ -103,12 +105,12 @@ function drawRockUnderside(ctx, mode) {
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const x = -DECK.half - 30 + (DECK.half * 2 + 60) * t;
-    const depth = Math.sin(t * Math.PI) * 158 + 20 + (rng() - 0.5) * 26;
+    const depth = Math.sin(t * Math.PI) * 118 + 18 + (rng() - 0.5) * 22;
     keel.push([x * (1 - Math.sin(t * Math.PI) * 0.22), depth]);
   }
   const g = ctx.createLinearGradient(-DECK.half, 0, DECK.half * 0.7, 190);
-  g.addColorStop(0, mode === 'night' ? '#33436e' : '#8a5a52');
-  g.addColorStop(0.4, mode === 'night' ? '#1e2a4e' : '#5c3a54');
+  g.addColorStop(0, mode === 'night' ? '#3d5080' : '#a8705e');
+  g.addColorStop(0.4, mode === 'night' ? '#26355c' : '#74486a');
   g.addColorStop(1, '#150f30');
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -182,20 +184,25 @@ function drawRockUnderside(ctx, mode) {
       ctx.beginPath(); ctx.ellipse(mx, my, 30, 13, 0, 0, Math.PI * 2); ctx.fill();
     }
   });
-  // Roots and hanging vines with leaf clusters.
-  for (let i = 0; i < 14; i++) {
-    const x = -DECK.half + 20 + i * ((DECK.half * 2 - 40) / 13);
-    const len = 58 + (i % 4) * 15;
-    ctx.strokeStyle = 'rgba(38,104,58,0.9)'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+  // Hanging vine strands: long tapered tendrils with paired leaves angled
+  // off the stem — foliage, not beads on a string.
+  for (let i = 0; i < 10; i++) {
+    const x = -DECK.half + 34 + i * ((DECK.half * 2 - 68) / 9);
+    const len = 74 + (i % 4) * 18;
+    const sway = (i % 3 - 1) * 9;
+    ctx.strokeStyle = 'rgba(30,92,50,0.92)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x, 10);
-    ctx.quadraticCurveTo(x + 8, 10 + len * 0.55, x - 4, 10 + len);
+    ctx.moveTo(x, 8);
+    ctx.quadraticCurveTo(x + sway, 8 + len * 0.55, x + sway * 1.6, 8 + len);
     ctx.stroke();
-    ctx.fillStyle = mode === 'night' ? '#17573c' : '#2c7d47';
-    for (let j = 0; j < 3; j++) {
-      ctx.beginPath();
-      ctx.ellipse(x + (j - 1) * 6, 22 + j * (len / 3.4), 6, 3.6, (j - 1) * 0.6, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.fillStyle = mode === 'night' ? '#1d6a46' : '#37995a';
+    for (let j = 1; j <= 4; j++) {
+      const u = j / 4.6;
+      const lx = x + sway * u * 1.4, ly = 8 + len * u;
+      const side = j % 2 ? 1 : -1;
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(side * 0.85);
+      ctx.beginPath(); ctx.ellipse(side * 8, 0, 9.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
   }
 }
@@ -346,7 +353,7 @@ function drawTowerAndPalms(ctx, time, mode) {
   ctx.closePath(); ctx.fill();
   // Palms leaning in the slipstream — big silhouettes, readable small.
   [-0.86, -0.58, 0.66, 0.88].forEach((t, i) => {
-    drawPalm(ctx, DECK.half * t, -24, 54 + (i % 2) * 16, time + i, mode);
+    drawPalm(ctx, DECK.half * t, -24, 70 + (i % 2) * 18, time + i, mode);
   });
 }
 
@@ -375,8 +382,8 @@ function drawPalm(ctx, x, y, h, time, mode) {
       ctx.beginPath();
       ctx.moveTo(x + 22, y - h);
       ctx.quadraticCurveTo(
-        x + 22 + Math.cos(a) * 38, y - h + Math.sin(a) * 32 - 13 - lift,
-        x + 22 + Math.cos(a) * 64, y - h + Math.sin(a) * 48 + 18 - lift);
+        x + 22 + Math.cos(a) * 47, y - h + Math.sin(a) * 38 - 15 - lift,
+        x + 22 + Math.cos(a) * 80, y - h + Math.sin(a) * 56 + 22 - lift);
       ctx.stroke();
     }
   };
@@ -392,20 +399,20 @@ function drawPalm(ctx, x, y, h, time, mode) {
 function drawTwistLabel(ctx, island) {
   // The one-second read: what this game is, with an arrow to the deck.
   const p = deckPoint(-0.55, island);
-  const lx = 318, ly = 640;
-  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.setLineDash([7, 6]);
+  const lx = 302, ly = 640;
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3.4; ctx.setLineDash([7, 6]);
   ctx.beginPath();
-  ctx.moveTo(lx + 128, ly - 14);
-  ctx.quadraticCurveTo(lx + 190, ly - 66, p.x - 24, p.y + 34);
+  ctx.moveTo(lx + 118, ly - 16);
+  ctx.quadraticCurveTo(lx + 178, ly - 72, p.x - 24, p.y + 40);
   ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = '#ffd166';
   ctx.beginPath();
-  ctx.moveTo(p.x - 24, p.y + 34); ctx.lineTo(p.x - 44, p.y + 30); ctx.lineTo(p.x - 32, p.y + 48);
+  ctx.moveTo(p.x - 24, p.y + 40); ctx.lineTo(p.x - 46, p.y + 35); ctx.lineTo(p.x - 33, p.y + 55);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(10,16,38,0.88)';
-  roundRect(ctx, lx - 178, ly - 34, 356, 62, 12); ctx.fill();
+  roundRect(ctx, lx - 172, ly - 34, 344, 62, 12); ctx.fill();
   ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
-  roundRect(ctx, lx - 178, ly - 34, 356, 62, 12); ctx.stroke();
+  roundRect(ctx, lx - 172, ly - 34, 344, 62, 12); ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd166';
   ctx.font = '900 21px "Avenir Next", "Segoe UI", sans-serif';

@@ -51,15 +51,15 @@ export function drawSky(ctx, W, H, mode, time) {
 function drawMountainRidges(ctx, W, H, mode) {
   const horizon = H * 0.665;
   const palettes = {
-    golden: ['rgba(196,110,120,0.55)', 'rgba(122,66,102,0.72)', 'rgba(62,36,82,0.92)'],
-    storm: ['rgba(130,156,172,0.5)', 'rgba(84,110,132,0.7)', 'rgba(44,64,88,0.92)'],
-    night: ['rgba(70,96,150,0.45)', 'rgba(42,62,112,0.68)', 'rgba(18,30,68,0.94)'],
-    dawn: ['rgba(216,150,158,0.55)', 'rgba(146,96,128,0.72)', 'rgba(78,52,96,0.92)'],
+    golden: ['rgba(196,110,120,0.42)', 'rgba(134,78,108,0.50)', 'rgba(84,52,96,0.52)'],
+    storm: ['rgba(130,156,172,0.4)', 'rgba(96,120,142,0.48)', 'rgba(60,80,104,0.52)'],
+    night: ['rgba(70,96,150,0.36)', 'rgba(54,76,126,0.46)', 'rgba(30,44,84,0.55)'],
+    dawn: ['rgba(216,150,158,0.42)', 'rgba(158,108,138,0.5)', 'rgba(96,68,108,0.52)'],
   }[mode] || [];
   const layers = [
     { base: horizon - 6, amp: 118, seed: 811, jag: 26 },
     { base: horizon + 2, amp: 86, seed: 947, jag: 34 },
-    { base: horizon + 10, amp: 54, seed: 1063, jag: 44 },
+    { base: horizon + 10, amp: 38, seed: 1063, jag: 30 },
   ];
   layers.forEach((layer, li) => {
     const rng = seeded(layer.seed);

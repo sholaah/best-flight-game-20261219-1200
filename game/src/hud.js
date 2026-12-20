@@ -268,16 +268,21 @@ function drawEventBanner(ctx, W, text, time) {
 function drawVerdict(ctx, W, game) {
   const v = game.verdict;
   const colors = { FEATHER: '#57e6a9', GENTLE: '#8fd0ff', ROUGH: '#ffb703', HARD: '#ff4d5e' };
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `900 48px ${FONT}`;
-  ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(7,11,28,0.85)';
   const text = `${v.grade}! +${v.points.toLocaleString('en-US')}`;
-  ctx.strokeText(text, W / 2 + 20, 172);
+  // v3: verdict rides in a backed pill in the clear sky band between the
+  // event banner and the tow plane's crown — never across the nose.
+  ctx.font = `900 46px ${FONT}`;
+  const tw = Math.max(ctx.measureText(text).width, 400) + 56;
+  const cx = W / 2 - 10, top = 140;
+  ctx.fillStyle = 'rgba(8,13,32,0.82)';
+  roundRect(ctx, cx - tw / 2, top, tw, 74, 16); ctx.fill();
+  ctx.strokeStyle = colors[v.grade] || '#ffffff'; ctx.lineWidth = 2.4;
+  roundRect(ctx, cx - tw / 2, top, tw, 74, 16); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = colors[v.grade] || '#ffffff';
-  ctx.fillText(text, W / 2 + 20, 172);
-  ctx.font = `800 17px ${FONT}`; ctx.fillStyle = '#ffffff';
-  ctx.strokeText(v.caption, W / 2 + 20, 206);
-  ctx.fillText(v.caption, W / 2 + 20, 206);
+  ctx.fillText(text, cx, top + 27);
+  ctx.font = `800 16.5px ${FONT}`; ctx.fillStyle = '#ffffff';
+  ctx.fillText(v.caption, cx, top + 58);
 }
 
 function drawFeatToast(ctx, W, game) {

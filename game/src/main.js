@@ -161,7 +161,7 @@ export class PulauLandas {
     drawSky(ctx, W, H, mode, this.time);
     drawSeaAndIslands(ctx, W, H, mode, this.time, this.flight.heading);
     this.drawTrafficPlanes(ctx);
-    drawCables(ctx, 494, 258, this.island, this.time);
+    drawCables(ctx, 560, 242, this.island, this.time);
     drawIsland(ctx, this.island, this.time, mode);
     this.drawLandedPlane(ctx);
     this.drawPlayerPlane(ctx);
@@ -177,8 +177,10 @@ export class PulauLandas {
   }
   drawPlayerPlane(ctx) {
     const bob = Math.sin(this.time * 1.7) * 5;
+    // v3: tow plane slightly smaller and shifted right/up so its tail
+    // clears the instrument panel and the island below owns the frame.
     drawAirliner(ctx, {
-      x: 494, y: 258 + bob, scale: 1.03,
+      x: 560, y: 242 + bob, scale: 0.94,
       tilt: this.flight.roll * 7 - this.flight.pitch * 4,
       body: '#f7f9ff', belly: '#93a8cc', accent: '#ff7847', tail: '#c73e1d',
       label: 'Pulau Landas', time: this.time,
@@ -190,14 +192,16 @@ export class PulauLandas {
     const roll = Math.min(1, this.traffic.landedFor / 3.2);
     const t = -0.18 + roll * 0.72;
     const p = deckPoint(t, this.island);
-    drawTouchdownSmoke(ctx, p.x - 60, p.y - 14, 1 - roll * 0.6, this.time);
+    drawTouchdownSmoke(ctx, p.x - 150, p.y - 16, 1 - roll * 0.6, this.time);
+    // v3: the landing plane is co-hero with the deck — near tow-plane size,
+    // wheels planted on the strip, so "planes land on it" reads instantly.
     drawAirliner(ctx, {
-      x: p.x, y: p.y - 68, scale: 0.57, tilt: this.island.tilt * 0.85, gear: true,
+      x: p.x, y: p.y - 95, scale: 0.80, tilt: this.island.tilt * 0.85, gear: true,
       body: '#fdfdff', belly: '#a8badd',
       accent: plane.route.airline.color, tail: plane.route.airline.tail,
       label: plane.route.airline.name, time: this.time,
     });
-    planeTag(ctx, p.x - 30, p.y - 148, 'TOUCHDOWN!', '#57e6a9');
+    planeTag(ctx, 928, p.y - 78, 'TOUCHDOWN!', '#57e6a9');
   }
   drawTrafficPlanes(ctx) {
     const next = this.traffic.next, then = this.traffic.then;
@@ -211,8 +215,8 @@ export class PulauLandas {
     // NEXT: descending on final toward your deck, gear down, lights on.
     const p = next.progress;
     const target = deckPoint(-0.18, this.island);
-    const x = 966 + (target.x - 966) * p;
-    const y = 238 + (target.y - 58 - 238) * p * p + Math.sin(this.time * 2.1 + next.wobble) * 4;
+    const x = 1005 + (target.x - 1005) * p;
+    const y = 222 + (target.y - 70 - 222) * p * p + Math.sin(this.time * 2.1 + next.wobble) * 4;
     // Glide-path ribbon from the plane to the threshold.
     ctx.strokeStyle = 'rgba(87,230,169,0.75)'; ctx.lineWidth = 2.6; ctx.setLineDash([8, 7]);
     ctx.beginPath(); ctx.moveTo(x - 60, y + 26);
@@ -223,7 +227,7 @@ export class PulauLandas {
       accent: next.route.airline.color, tail: next.route.airline.tail,
       label: next.route.airline.name, time: this.time,
     });
-    planeTag(ctx, x + 84, y - 78, `NEXT ${next.route.id} ▼`, '#ff7847');
+    planeTag(ctx, x + 58, y + 54, `NEXT ${next.route.id} ▼`, '#ff7847');
   }
 }
 
